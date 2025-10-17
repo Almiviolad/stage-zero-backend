@@ -5,17 +5,18 @@ from datetime import datetime, timezone
 import requests
 import logging as logger
 from dotenv import load_dotenv
-from flasgger import swagger
+from flasgger import Swagger
+from flask_cors import CORS
+
 
 load_dotenv()
 logger.basicConfig(
     level=logger.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
 )
-
-
 app = Flask(__name__)
-swagger = swagger(app)
+CORS(app)
+swagger = Swagger(app)
 
 def handle_error(error):
     """
@@ -34,13 +35,13 @@ def handle_error(error):
 @app.route("/me", methods=["GET"])
 def Profile():
     """
-    A simple profile endpount
-
-    response:
-    200:
-    description: returns my info, time, and cat fact.
-    example:
-    {"status": "success", "user": {"email": "johndoe@gmail.com", "name": "John Doe", "stack": "Python/Flask"}, "timestamp": "2025-10-17T12:28:15.674906+00:00", "fact": "A cat's hearing is much more sensitive than humans and dogs."}
+    A simple profile endpoint
+    ---
+    responses:
+        200:
+            description: returns my info, time, and cat fact.
+            examples:
+                {"status": "success", "user": {"email": "johndoe@gmail.com", "name": "John Doe", "stack": "Python/Flask"}, "timestamp": "2025-10-17T12:28:15.674906+00:00", "fact": "A cat's hearing is much more sensitive than humans and dogs."}
     """
     name = os.getenv("NAME")
     email = os.getenv("EMAIL")
@@ -82,3 +83,6 @@ def Profile():
         }
     api_json = json.dumps(api_response, sort_keys=False)
     return Response(api_json, mimetype='application/json'), 200
+
+if __name__ == "__main__":
+    app.run(debug=True)
