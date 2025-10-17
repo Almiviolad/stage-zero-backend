@@ -85,4 +85,4 @@ def Profile():
     return Response(api_json, mimetype='application/json'), 200
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
